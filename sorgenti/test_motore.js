@@ -104,13 +104,19 @@ eq('tirabile', ['7d6', '3 × 18', '42', '+3', '4 dardi'].map(M.tirabile), [true,
 
 // metamagia
 const T = n => D.metamagia.find(t => t.n === n);
-eq('slot estesi+potenziati liv 3', M.incrementi([T('Incantesimi Estesi'), T('Incantesimi Potenziati')], pf, ctx, null, 3), 6);
-eq('riduzione', M.incrementi([T('Incantesimi Massimizzati')], pf, Object.assign({}, ctx, { bonus: [{ ambito: 'meta', filtro: { tipo: 'incantesimo', v: 'palla di fuoco' }, valore: 1 }] }), null, 3), 5);
-eq('intensificati a 5', M.incrementi([T('Incantesimi Intensificati')], pf, ctx, 5, 3), 5);
-eq('compatibile estesi Palla di fuoco', M.compatibile(T('Incantesimi Estesi'), pf), false);
-eq('compatibile ingranditi Palla di fuoco', M.compatibile(T('Incantesimi Ingranditi'), pf), true);
-eq('compatibile elementali Palla di fuoco', M.compatibile(T('Incantesimi Elementali'), pf), true);
-eq('compatibile silenziosi', M.compatibile(T('Incantesimi Silenziosi'), pf), true);
+eq('slot estesi+potenziati liv 3', M.incrementi([T('Incantesimi estesi'), T('Incantesimi potenziati')], pf, ctx, null, 3), 6);
+eq('riduzione', M.incrementi([T('Incantesimi massimizzati')], pf, Object.assign({}, ctx, { bonus: [{ ambito: 'meta', filtro: { tipo: 'incantesimo', v: 'palla di fuoco' }, valore: 1 }] }), null, 3), 5);
+eq('intensificati a 5', M.incrementi([T('Incantesimi intensificati')], pf, ctx, 5, 3), 5);
+eq('compatibile estesi Palla di fuoco', M.compatibile(T('Incantesimi estesi'), pf), false);
+eq('compatibile ingranditi Palla di fuoco', M.compatibile(T('Incantesimi ingranditi'), pf), true);
+eq('compatibile elementali Palla di fuoco', M.compatibile(T('Incantesimi elementali'), pf), true);
+eq('metamagia del Vol. 5', D.metamagia.length, 61);
+eq('fonte unica Vol. 5', D.metamagia.every(t => t.fonte === 'Vol. 5'), true);
+{ const ten = T('Incantesimi tenebrosi'), sch = n => D.schede.find(x => x.n === n);
+  eq('tenebrosi +1 su Palla di fuoco', M.incrementi([ten], pf, ctx, null, 3), 4);
+  eq('tenebrosi +0 su Spegnere [oscurità]', M.incrementi([ten], sch('Spegnere'), ctx, null, 1), 1);
+  eq('tenebrosi +0 su Artigli d’ombra (ombra)', M.ombra(sch('Artigli d’ombra')), true); }
+eq('compatibile silenziosi', M.compatibile(T('Incantesimi silenziosi'), pf), true);
 
 // lancio e oggetti
 eq('non preparato 2 slot', M.slotDaSpendere({ 2: 1, 3: 2 }, 2, 2), [2, 3]);

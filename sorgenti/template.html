@@ -143,7 +143,37 @@ function carica() {
   }
   // Venti della magia (v6): spenti di base
   for (const p of ST.pg) if (!p.venti) p.venti = { on: false, essenza: false, effetti: [] };
+  migraMeta();
 }
+// v7: metamagia dal Vol. 5 3.0 (nomi con la maiuscola solo all'inizio; rinominati, doppioni e tolti)
+const META_RINOMINATI = { 'incantesimo consacrato': 'Incantesimi consacrati', 'incantesimi dei senza mente': 'Incantesimi induttivi',
+  'incantesimi umbrali': 'Incantesimi ombratili', 'incantesimi energetici': 'Incantesimi elementali' };
+const MODELLI_RINOMINATI = { 'Incantesimi Focalizzati': 'Incantesimi focalizzati', 'Incantesimi Focalizzati Superiore': 'Incantesimi focalizzati superiore',
+  'Elemento Focalizzato': 'Elemento focalizzato', 'Elemento Focalizzato Superiore': 'Elemento focalizzato superiore',
+  'Incantesimi Inarrestabili': 'Incantesimi inarrestabili', 'Incantesimi Inarrestabili Superiore': 'Incantesimi inarrestabili superiore',
+  'Incantare in Combattimento': 'Incantare in combattimento', 'Concentrazione Prodigiosa': 'Concentrazione prodigiosa',
+  'Incantesimo Specializzato': 'Incantesimo specializzato', 'Vocazione Magica': 'Vocazione magica' };
+let AVVISO_META = '';
+function nomeMetaV5(n) {
+  const k = String(n).replace(/’/g, "'").trim().toLowerCase();
+  if (META_RINOMINATI[k]) return META_RINOMINATI[k];
+  const t = DATI.metamagia.find(x => x.n.replace(/’/g, "'").toLowerCase() === k);
+  return t ? t.n : null;
+}
+function migraMeta() {
+  const tolti = new Set();
+  for (const p of ST.pg) {
+    const nuovi = [];
+    for (const n of p.meta || []) { const v = nomeMetaV5(n); if (v == null) tolti.add(n); else if (!nuovi.includes(v)) nuovi.push(v); }
+    p.meta = nuovi;
+    for (const b of p.bonus || []) {
+      if (b.talento) { const v = nomeMetaV5(b.talento); b.talento = v || ''; }
+      if (MODELLI_RINOMINATI[b.nome]) b.nome = MODELLI_RINOMINATI[b.nome];
+    }
+  }
+  if (tolti.size) { AVVISO_META = 'Talenti di metamagia non più nel Vol. 5, tolti dai personaggi: ' + [...tolti].join(', ') + '.'; salva(); }
+}
+const fonteMeta = t => (t.fonte || '') + (t.sez && t.sez !== 'Talenti di Metamagia' ? ', ' + t.sez : '');
 function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(ST)); } catch (e) { toast('Salvataggio non riuscito: ' + e.message); } }
 const PG = () => ST.pg.find(p => p.id === ST.attivo) || ST.pg[0];
 const CLS = (pg) => (pg = pg || PG()).classi[Math.min(pg.ci || 0, pg.classi.length - 1)];
@@ -772,17 +802,16 @@ function scegliExtra(cl, L) {
 // bonus permanenti
 const AMBITI = { cd: 'CD', li: 'Livello di incantatore', conc: 'Concentrazione', ri: 'Superare la RI', danni: 'Danni', con: 'Conosciuti extra', slot: 'Slot extra', ucm: 'Utilizzare congegni magici', meta: 'Incremento di metamagia' };
 const MODELLI = [
-  { nome: 'Incantesimi Focalizzati', ambito: 'cd', filtro: { tipo: 'scuola' }, valore: 1 },
-  { nome: 'Incantesimi Focalizzati Superiore', ambito: 'cd', filtro: { tipo: 'scuola' }, valore: 1 },
-  { nome: 'Elemento Focalizzato', ambito: 'cd', filtro: { tipo: 'descrittore' }, valore: 1 },
-  { nome: 'Elemento Focalizzato Superiore', ambito: 'cd', filtro: { tipo: 'descrittore' }, valore: 1 },
-  { nome: 'Incantesimi Inarrestabili', ambito: 'ri', filtro: { tipo: 'tutti' }, valore: 2 },
-  { nome: 'Incantesimi Inarrestabili Superiore', ambito: 'ri', filtro: { tipo: 'tutti' }, valore: 2 },
-  { nome: 'Incantare in Combattimento', ambito: 'conc', modo: 'difensiva', filtro: { tipo: 'tutti' }, valore: 4 },
-  { nome: 'Concentrazione Prodigiosa', ambito: 'conc', filtro: { tipo: 'tutti' }, valore: 2, nota: 'Nessuna prova di Concentrazione per il movimento violento.' },
-  { nome: 'Incantesimo Specializzato', ambito: 'li', filtro: { tipo: 'incantesimo' }, valore: 2 },
-  { nome: 'Incantesimi Aggiuntivi', ambito: 'con', L: 1, filtro: { tipo: 'tutti' }, valore: 1 },
-  { nome: 'Vocazione Magica', ambito: 'ucm', filtro: { tipo: 'tutti' }, valore: 2 }];
+  { nome: 'Incantesimi focalizzati', ambito: 'cd', filtro: { tipo: 'scuola' }, valore: 1 },
+  { nome: 'Incantesimi focalizzati superiore', ambito: 'cd', filtro: { tipo: 'scuola' }, valore: 1 },
+  { nome: 'Elemento focalizzato', ambito: 'cd', filtro: { tipo: 'descrittore' }, valore: 1 },
+  { nome: 'Elemento focalizzato superiore', ambito: 'cd', filtro: { tipo: 'descrittore' }, valore: 1 },
+  { nome: 'Incantesimi inarrestabili', ambito: 'ri', filtro: { tipo: 'tutti' }, valore: 2 },
+  { nome: 'Incantesimi inarrestabili superiore', ambito: 'ri', filtro: { tipo: 'tutti' }, valore: 2 },
+  { nome: 'Incantare in combattimento', ambito: 'conc', modo: 'difensiva', filtro: { tipo: 'tutti' }, valore: 4 },
+  { nome: 'Concentrazione prodigiosa', ambito: 'conc', filtro: { tipo: 'tutti' }, valore: 2, nota: 'Nessuna prova di Concentrazione per movimento vigoroso o violento e per tempo atmosferico violento.' },
+  { nome: 'Incantesimo specializzato', ambito: 'li', filtro: { tipo: 'incantesimo' }, valore: 2 },
+  { nome: 'Vocazione magica', ambito: 'ucm', filtro: { tipo: 'tutti' }, valore: 2, nota: '+2 anche a Sapienza magica; +4 con 10 gradi nell’abilità (alzare a mano).' }];
 function descBonus(b) {
   const f = b.filtro || {};
   const dove = f.tipo === 'scuola' ? f.v : f.tipo === 'descrittore' ? '[' + f.v + ']' : f.tipo === 'incantesimo' ? (SC.find(s => s.k === f.v) || {}).n : '';
@@ -837,15 +866,15 @@ function formBonus(pg, idx) {
   disegnaForm();
 }
 function cardMeta(pg) {
-  return `<div class="card"><h2>Talenti di metamagia</h2><div class="small muted">Si applicano al lancio dei soli preparati (Vol. 3).</div>
-    <ul class="inc">${pg.meta.map(n => { const t = DATI.metamagia.find(x => x.n === n) || { n }; return `<li><span class="n" data-vm="${esc(n)}">${esc(n)} <span class="muted small">${t.inc == null ? (t.eff === 'intensificati' ? 'livello a scelta' : 'incremento da definire') : '+' + t.inc} · ${esc(t.fonte || '')}</span></span><button class="mini" data-tm="${esc(n)}" aria-label="Togli">✕</button></li>`; }).join('') || '<li class="muted">Nessun talento.</li>'}</ul>
+  return `<div class="card"><h2>Talenti di metamagia</h2><div class="small muted">Si applicano al lancio dei soli preparati (Vol. 5).</div>
+    <ul class="inc">${pg.meta.map(n => { const t = DATI.metamagia.find(x => x.n === n) || { n }; return `<li><span class="n" data-vm="${esc(n)}">${esc(n)} <span class="muted small">${t.inc == null ? (t.eff === 'intensificati' ? 'livello a scelta' : 'incremento da definire') : '+' + t.inc} · ${esc(fonteMeta(t))}</span></span><button class="mini" data-tm="${esc(n)}" aria-label="Togli">✕</button></li>`; }).join('') || '<li class="muted">Nessun talento.</li>'}</ul>
     <button style="margin-top:8px" id="bAggM">+ Talento</button></div>`;
 }
 function legaMeta(pg) {
   document.querySelectorAll('[data-tm]').forEach(e => e.onclick = () => { pg.meta = pg.meta.filter(n => n !== e.dataset.tm); salva(); disegna(); });
-  document.querySelectorAll('[data-vm]').forEach(e => e.onclick = () => { const t = DATI.metamagia.find(x => x.n === e.dataset.vm); if (t) apri(t.n, `<p><b>Incremento:</b> ${t.inc == null ? (t.nota_inc || 'non indicato') : '+' + t.inc}${t.nota_inc ? ' — ' + esc(t.nota_inc) : ''}</p>${t.req ? `<p><b>Requisiti:</b> ${esc(t.req)}</p>` : ''}${t.limiti ? `<p><b>Limiti:</b> ${esc(t.limiti)}</p>` : ''}<p>${esc(t.intro || '')} ${esc(t.nota || '')}</p><p class="muted small">Fonte: ${esc(t.fonte)}${t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">pagina</a>` : ''}</p>`); });
+  document.querySelectorAll('[data-vm]').forEach(e => e.onclick = () => { const t = DATI.metamagia.find(x => x.n === e.dataset.vm); if (t) apri(t.n, `<p><b>Incremento:</b> ${t.inc == null ? (t.nota_inc || 'non indicato') : '+' + t.inc}${t.nota_inc ? ' — ' + esc(t.nota_inc) : ''}</p>${t.req ? `<p><b>Requisiti:</b> ${esc(t.req)}</p>` : ''}${t.limiti ? `<p><b>Limiti:</b> ${esc(t.limiti)}</p>` : ''}<p>${esc(t.intro || '')} ${esc(t.nota || '')}</p><p class="muted small">Fonte: ${esc(fonteMeta(t))}${t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">pagina</a>` : ''}</p>`); });
   $('#bAggM').onclick = () => {
-    const lista = f => DATI.metamagia.filter(t => !pg.meta.includes(t.n) && t.n.toLowerCase().includes(f)).map(t => `<li><span class="n">${esc(t.n)} <span class="muted small">${t.inc == null ? '—' : '+' + t.inc} · ${esc(t.fonte)}</span></span><button class="mini" data-pm="${esc(t.n)}">Aggiungi</button></li>`).join('');
+    const lista = f => DATI.metamagia.filter(t => !pg.meta.includes(t.n) && t.n.toLowerCase().includes(f)).map(t => `<li><span class="n">${esc(t.n)} <span class="muted small">${t.inc == null ? '—' : '+' + t.inc} · ${esc(fonteMeta(t))}</span></span><button class="mini" data-pm="${esc(t.n)}">Aggiungi</button></li>`).join('');
     apri('Talenti di metamagia', `<input id="cerca" placeholder="Cerca" autocomplete="off"><ul class="inc" id="lista">${lista('')}</ul>`, b => {
       const lega = () => b.querySelectorAll('[data-pm]').forEach(e => e.onclick = () => { pg.meta.push(e.dataset.pm); salva(); e.closest('li').remove(); disegna(); dlg.open || 0; });
       lega(); $('#cerca', b).oninput = e => { $('#lista', b).innerHTML = lista(e.target.value.toLowerCase()); lega(); };
@@ -1083,4 +1112,5 @@ function sovraccarica(pg, o, sv, consuma) {
 carica();
 applicaTema();
 disegna();
+if (AVVISO_META) toast(AVVISO_META, 8000);
 </script>

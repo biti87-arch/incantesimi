@@ -1,6 +1,6 @@
-# Libro degli incantesimi — design dell'app v6
+# Libro degli incantesimi — design dell'app v7
 
-STATO LAVORO: design confermato da Massy a blocchi il 16/11/2026 (blocchi 1–5); v2: bonus di livello 0 anche per Magus, Necrarca e Sigillatore; app v1.0.1 rilasciata il 16/11. **v3 (17/11/2026)**: bacchette con 1 carica al giorno come nel Vol. 3 (H2), dati riallineati a Vol. 2 2.5.20, Vol. 3 2.5.10 e Vol. 4 2.4.2 (§14), confermati da Massy. **v4 (17/11)**: sovraccarico delle bacchette (H3), tema scuro di base (§0), più conosciuti scelti alla volta (B1); app v1.0.2. **v5 (18-19/11/2026, confermata da Massy)**: R cumulative (B1), colpi multipli, bonus e misure che crescono col livello, altezze e danni da caduta (D5), tiro dei dadi visibile nella scheda (F8), rimandi del Cap. 3 tolti dalle schede (§1), Vol. 4 2.4.4 (§14). **v6 (19/11/2026, confermata da Massy a punti)**: regola opzionale **Venti della magia** (§15, da `Venti_della_magia_design_v3.md` §5 e dalle decisioni W1–W3 di questa chat), dati dal **Vol. 4 2.4.5** (2.4.4 + «Incantesimi penetranti» al posto di «Incantesimi inarrestabili» in Forzare i Venti). Prossimo passo: codice, prova, pagina di prova; push dopo la conferma.
+STATO LAVORO: design confermato da Massy a blocchi il 16/11/2026 (blocchi 1–5); v2: bonus di livello 0 anche per Magus, Necrarca e Sigillatore; app v1.0.1 rilasciata il 16/11. **v3 (17/11/2026)**: bacchette con 1 carica al giorno come nel Vol. 3 (H2), dati riallineati a Vol. 2 2.5.20, Vol. 3 2.5.10 e Vol. 4 2.4.2 (§14), confermati da Massy. **v4 (17/11)**: sovraccarico delle bacchette (H3), tema scuro di base (§0), più conosciuti scelti alla volta (B1); app v1.0.2. **v5 (18-19/11/2026, confermata da Massy)**: R cumulative (B1), colpi multipli, bonus e misure che crescono col livello, altezze e danni da caduta (D5), tiro dei dadi visibile nella scheda (F8), rimandi del Cap. 3 tolti dalle schede (§1), Vol. 4 2.4.4 (§14). **v6 (19/11/2026, confermata da Massy a punti)**: regola opzionale **Venti della magia** (§15, da `Venti_della_magia_design_v3.md` §5 e dalle decisioni W1–W3 di questa chat), dati dal **Vol. 4 2.4.5** (2.4.4 + «Incantesimi penetranti» al posto di «Incantesimi inarrestabili» in Forzare i Venti). App v1.0.4 rilasciata il 19/11. **v7 (30/11/2026, confermata da Massy)**: metamagia dal **Vol. 5 – Libro dei Talenti 3.0**, fonte unica (61 talenti; niente più Vol. 3 né golarion), nomi del Vol. 5 con migrazione dei personaggi salvati (§7.1), modelli di bonus con i nomi del Vol. 5 (§5), Vol. 2 2.5.21 (nessuna differenza nei dati). Confronto in `Output/App_Incantesimi_Vol5/Confronto_metamagia_app_Vol5.tsv`.
 
 ## 0. Identità
 
@@ -25,10 +25,9 @@ STATO LAVORO: design confermato da Massy a blocchi il 16/11/2026 (blocchi 1–5)
 | Conosciuti e lanciabili per gruppo (9°, 6°, 4°), con le «R» | Vol. 4 2.4.2, Cap. 1 | `tabelle.json` |
 | Modificatori di caratteristica e incantesimi bonus (1–45) | Vol. 4 2.4.2, Cap. 1 | `tabelle.json` |
 | CD delle prove di Concentrazione (12 righe) | Vol. 4 2.4.2, Cap. 1 | `tabelle.json` |
-| Caratteristica da incantatore, gruppo, bonus di livello 0 | Vol. 2 2.5.20 | `classi.json` (a mano, con controllo nel parser) |
-| Metamagia: i 22 talenti del Vol. 3 | Vol. 3 2.5.10 | `metamagia.json` |
-| Metamagia: i 43 talenti di Golarion (44 estratti, Incantesimi tenaci vale quello del Vol. 3) | pagine di golarion.altervista.org | `metamagia.json` |
-| Modelli di bonus (talenti comuni) | golarion | `modelli.json` |
+| Caratteristica da incantatore, gruppo, bonus di livello 0 | Vol. 2 2.5.21 | `classi` in `incantesimi.json` (a mano nel parser, con controllo delle tabelle) |
+| Metamagia: tutti i 61 talenti «(metamagia)» (57 della sezione Talenti di Metamagia; Incantesimi consacrati negli Aasimar, Incantesimo ingannatore nelle Divinità, Incantesimi tanatopici e trenodici nel Necrarca), senza le Alterazioni magiche | Vol. 5 3.0 (docx), fonte unica | `metamagia` in `incantesimi.json` |
+| Modelli di bonus (talenti comuni) | Vol. 5 3.0 (nomi e valori) | `MODELLI` in `template.html` |
 | Venti della magia: testo, tabella di Forzare i Venti, 9 tabelle d12 delle manifestazioni | Vol. 4 2.4.5, Cap. 1, «Venti della magia (regola opzionale)» | `venti` in `incantesimi.json` (§15) |
 
 - Il parser legge il docx (regex sull'XML con i flag, come le altre app). I campi delle schede sono: Scuola, Livello, Tempo di lancio, Componenti, Raggio d'azione, Bersaglio/Area/Effetto, Durata, Tiro Salvezza, Resistenza agli incantesimi, Concesso da, più la descrizione.
@@ -90,21 +89,22 @@ La caratteristica resta modificabile a mano (archetipi come il vessatore). Ogni 
 | Utilizzare congegni magici | — | +N alla prova |
 | Incremento di metamagia | incantesimo (e talento facoltativo) | −N all'incremento (minimo 0) |
 
-- **C3** Modelli pronti (nomi di Golarion):
+- **C3** Modelli pronti (nomi del Vol. 5 3.0):
 
 | Talento | Bonus |
 |---|---|
-| Incantesimi Focalizzati | +1 CD, scuola scelta |
-| Incantesimi Focalizzati Superiore | +1 CD, scuola scelta |
-| Elemento Focalizzato | +1 CD, energia scelta |
-| Elemento Focalizzato Superiore | +1 CD, energia scelta |
-| Incantesimi Inarrestabili | +2 Superare la RI |
-| Incantesimi Inarrestabili Superiore | +2 Superare la RI |
-| Incantare in Combattimento | +4 Concentrazione sulla difensiva e In Lotta |
-| Concentrazione Prodigiosa | +2 Concentrazione sempre; nota: nessuna prova per il movimento violento |
-| Incantesimo Specializzato | +2 livello di incantatore, incantesimo scelto |
-| Incantesimi Aggiuntivi | +1 conosciuto, livello scelto |
-| Vocazione Magica | +2 Utilizzare congegni magici |
+| Incantesimi focalizzati | +1 CD, scuola scelta |
+| Incantesimi focalizzati superiore | +1 CD, scuola scelta |
+| Elemento focalizzato | +1 CD, energia scelta |
+| Elemento focalizzato superiore | +1 CD, energia scelta |
+| Incantesimi inarrestabili | +2 Superare la RI |
+| Incantesimi inarrestabili superiore | +2 Superare la RI |
+| Incantare in combattimento | +4 Concentrazione sulla difensiva e In Lotta |
+| Concentrazione prodigiosa | +2 Concentrazione sempre; nota: nessuna prova per movimento vigoroso o violento e per tempo atmosferico violento |
+| Incantesimo specializzato | +2 livello di incantatore, incantesimo scelto |
+| Vocazione magica | +2 Utilizzare congegni magici; nota: +2 anche a Sapienza magica, +4 con 10 gradi (a mano) |
+
+v7 (Massy, 30/11): nomi e valori del Vol. 5 3.0; «Incantesimi aggiuntivi» non esiste nel Vol. 5 e il modello è tolto (il bonus «Conosciuti extra» resta, a mano).
 
 ## 6. Calcoli sulla scheda (blocco 1)
 
@@ -121,10 +121,10 @@ La caratteristica resta modificabile a mano (archetipi come il vessatore). Ogni 
 
 ## 7. Metamagia (blocchi 1 e 3)
 
-- **E1** Si applica al momento del lancio, solo agli incantesimi preparati del giorno (Vol. 3: «solamente agli incantesimi preparati»); mai ai lanci da non preparato, alle pergamene o alle bacchette.
+- **E1** Si applica al momento del lancio, solo agli incantesimi preparati del giorno (Vol. 5, introduzione dei Talenti di Metamagia: «solamente agli incantesimi preparati»); mai ai lanci da non preparato, alle pergamene o alle bacchette.
 - **E2** Slot = livello + somma degli incrementi (meno le riduzioni dei bonus §5); oltre il 9° non si lancia.
 - **E3** Tempo di lancio invariato (i preparati non sono spontanei).
-- **E4** La CD resta quella del livello originale, tranne con Incantesimi Intensificati (livello scelto, CD ricalcolata).
+- **E4** La CD resta quella del livello originale, tranne con Incantesimi intensificati (livello scelto, CD ricalcolata).
 - **E5** Lo stesso talento non si applica due volte allo stesso lancio. Potenziati e Massimizzati insieme danno il massimo più metà di un tiro normale.
 - **E6** Al lancio compaiono solo i talenti posseduti e compatibili con quell'incantesimo:
   - Estesi solo se la durata dipende dal livello;
@@ -137,11 +137,28 @@ La caratteristica resta modificabile a mano (archetipi come il vessatore). Ogni 
 
 | Gruppo | Talenti | Effetto nell'app |
 |---|---|---|
-| Effetto calcolato | Estesi, Ingranditi, Ampliati, Potenziati, Massimizzati, Intensificati, Intensi, con Portata, Penetranti | valori riscritti nella scheda del lancio |
+| Effetto calcolato | Estesi, Ingranditi, Ampliati, Potenziati, Massimizzati, Intensificati, Intensi, con portata, Penetranti | valori riscritti nella scheda del lancio |
+| Incremento calcolato | Tenebrosi | +1, oppure +0 con descrittore [oscurità] o [ombra] o sottoscuola Ombra (Vol. 5) |
 | Azione o componenti | Rapidi, Silenziosi, Immobili | Tempo di lancio o Componenti corretti |
-| Solo nota | tutti gli altri (Golarion e Vol. 3) | incremento allo slot + riga riassuntiva |
+| Solo nota | tutti gli altri del Vol. 5 | incremento allo slot + riga riassuntiva |
 
-- **E7** Incrementi e note di tutti i talenti letti dalle pagine (Vol. 3 per i suoi 22, golarion per i 43) durante l'estrazione dei dati, e ricontrollati uno per uno. I numeri della proposta del 16/11 (Estesi +1, Ingranditi +1, Ampliati +3, Potenziati +2, Massimizzati +3, Rapidi +4, Silenziosi +1, Immobili +1, Intensi +1, con Portata +1 per gradino, Penetranti +1) vanno confermati sulle fonti.
+- **E7** (v7) Incrementi, requisiti e testi letti dal Vol. 5 3.0 a ogni estrazione: titolo «Nome (metamagia)», riga descrittiva, «Incremento di livello: …» (numero, «0»/«+0» o testo), «Requisiti:», testo, «Normale:» e «Speciale:» in fondo alla nota, sezione del volume (mostrata se non è Talenti di Metamagia). Incrementi «Speciale» completati nel parser: Incantesimi con portata +1 per categoria di raggio (gradini 1-3), Incantesimi intensificati livello a scelta; Incantesimi tenebrosi «+1 o +0…» → +1, +0 calcolato dal motore. Spariscono i campi «limiti» e il link alle pagine di golarion.
+
+### 7.1 Riallineamento al Vol. 5 3.0 (v7, Massy, 30/11/2026)
+
+| App fino alla v1.0.4 | Vol. 5 3.0 |
+|---|---|
+| 65 talenti (22 Vol. 3 2.5.10, 43 golarion) | 61 talenti |
+| 39 nomi con le maiuscole di golarion («Incantesimi Estesi») | maiuscola solo all'inizio («Incantesimi estesi») |
+| Incantesimo consacrato (+2) | Incantesimi consacrati (Aasimar, +2; Capacità di lanciare incantesimi di 2° livello) |
+| Incantesimi consacrati «pace assoluta» (+1) | tolto (doppione della Fase 1): chi lo aveva si ritrova il talento degli Aasimar, che ha lo stesso nome |
+| Incantesimi dei senza mente / umbrali | Incantesimi induttivi / ombratili |
+| Incantesimi energetici | doppione di Incantesimi elementali |
+| Incantesimi intuitivi, logici (occulto), Incantesimo ascendente (mitico) | tolti |
+| — | Incantesimi imita yai (+3), nuovo |
+| Incantesimi tenebrosi sempre +1 | +1, +0 con [oscurità]/[ombra]/Ombra |
+
+Migrazione all'apertura (`migraMeta` in `template.html`, chiave dei dati invariata `libro-incantesimi-v1`): i nomi dei talenti posseduti e dei bonus «Incremento di metamagia» passano ai nomi del Vol. 5 (`META_RINOMINATI` per i quattro cambi di nome, poi confronto senza maiuscole), i doppioni si fondono, i talenti tolti spariscono con un avviso; anche i nomi dei bonus creati dai modelli passano ai nomi del Vol. 5.
 
 ## 8. Schermata «Oggi» (blocco 4)
 
@@ -208,7 +225,8 @@ Riserve di classe (Scorta arcana, Riserva arcana e simili: Tracker di classe, ri
 | v1.0.1 / win-1.0.1 | 16/11/2026 | prima versione (design v2): Vol. 4 2.4.1, Vol. 2 2.5.19, Vol. 3 2.5.9 |
 | v1.0.2 / win-1.0.2 | 17/11/2026 | design v4: sovraccarico (H3), tema scuro di base, più conosciuti alla volta; design v3: bacchette con 1 carica al giorno (H2); Vol. 4 2.4.2 (raggi di Bolle di sapone, Brontolare, Evoca Amarok, Muro di tenebre), Vol. 2 2.5.20 (nessuna differenza nei dati), Vol. 3 2.5.10 (Incantesimo ingannatore +1; nota di Incantesimo consacrato senza il testo del talento seguente) |
 | v1.0.3 / win-1.0.3 | 19/11/2026 | design v5: R cumulative, colpi multipli, bonus e misure col livello, altezze e cadute, tiro visibile nella scheda, rimandi tolti; Vol. 4 2.4.4 (dati delle schede, liste e tabelle identici alla 2.4.2) |
-| prossima | 19/11/2026 | design v6: Venti della magia (§15); Vol. 4 2.4.5 |
+| v1.0.4 / win-1.0.4 | 19/11/2026 | design v6: Venti della magia (§15); Vol. 4 2.4.5 |
+| v1.0.5 / win-1.0.5 | 30/11/2026 | design v7: metamagia dal Vol. 5 3.0 (§7.1), modelli di bonus del Vol. 5 (§5); Vol. 2 2.5.21 (dati identici alla 2.5.20) |
 
 ## 15. Venti della magia (regola opzionale) — v6
 
@@ -225,7 +243,7 @@ Fonti: Vol. 4 2.4.5, Cap. 1, «Venti della magia (regola opzionale)» (fa fede);
 - Massimo: 1/2/3/4 dal 1°/6°/11°/16° livello, sulla **somma dei livelli delle classi incantatrici** del personaggio (fino a 2 nell'app). Raggiunto il massimo le altre caselle si spengono; i due ritiri si escludono.
 - Riepilogo sotto le caselle: «La prova scatta con 1–N · d12 −M».
 - Effetti nella scheda del lancio: **Focus** → pulsante di Concentrazione +3; **+1 CD** → CD del Tiro Salvezza +1; **−5 RI** → «(RI del bersaglio −5)»; **ritiri** → i dadi tirati nella scheda ritirano **una volta** gli 1 (o gli 1 e i 2) e tengono il secondo risultato; il riquadro del tiro dice quanti dadi sono stati ritirati.
-- **Metamagia**: il −5 alla RI conta come **Incantesimi penetranti** (nome di golarion di Piercing Spell, il talento che l'app già ha) e non si cumula: con Incantesimi penetranti spuntato la casella del −5 si spegne con la nota «già con Incantesimi penetranti», e viceversa. Il Vol. 4 2.4.4 diceva per errore «Incantesimi inarrestabili» (Spell Penetration, +2 a superare la RI, talento normale): corretto nel **Vol. 4 2.4.5** (Massy, 19/11). Gli altri quattro potenziamenti non hanno un talento uguale fra i 65 dell'app. I bonus permanenti (Incantesimi focalizzati, Incantesimi inarrestabili…) non sono metamagia e si sommano.
+- **Metamagia**: il −5 alla RI conta come **Incantesimi penetranti** (Piercing Spell; nome del Vol. 5, il talento che l'app già ha) e non si cumula: con Incantesimi penetranti spuntato la casella del −5 si spegne con la nota «già con Incantesimi penetranti», e viceversa. Il Vol. 4 2.4.4 diceva per errore «Incantesimi inarrestabili» (Spell Penetration, +2 a superare la RI, talento normale): corretto nel **Vol. 4 2.4.5** (Massy, 19/11). Gli altri quattro potenziamenti non hanno un talento uguale fra i 65 dell'app. I bonus permanenti (Incantesimi focalizzati, Incantesimi inarrestabili…) non sono metamagia e si sommano.
 
 ### 15.3 Tiro dei Venti e manifestazioni
 

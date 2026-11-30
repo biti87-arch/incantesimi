@@ -2,15 +2,13 @@
 Fonti (in sorgenti/docx/, nomi nelle costanti qui sotto):
 - Vol. 4: schede (Cap. 3 + concessi dai privilegi), liste numerate (Cap. 2), tabelle del Cap. 1
 - Vol. 2: controllo delle tabelle di conosciuti e lanciabili di ogni classe contro quelle per gruppo
-- Vol. 3: i talenti di metamagia della sezione «Talenti di Metamagia» (+ Incantesimo ingannatore)
-- lavoro/metamagia_golarion.json (se c'è): i talenti di metamagia di golarion
+- Vol. 5 3.0: tutti i talenti di metamagia (fonte unica: niente più Vol. 3 né golarion)
 Stampa solo conteggi e segnalazioni (anomalie del manuale: vanno lette)."""
 import json, os, re, sys
 R = os.path.dirname(os.path.abspath(__file__))
 VOL4 = 'Vol. 4 - Libro degli incantesimi 2.4.5'
-VOL2 = 'Vol. 2 - Classi 2.5.20'
-VOL3 = 'Vol. 3 - Miscellanea 2.5.10'
-GOLARION = os.path.join(R, 'metamagia_golarion.json')
+VOL2 = 'Vol. 2 - Classi 2.5.21'
+VOL5 = 'Vol. 5 - Libro dei Talenti 3.0'
 
 def carica(n):
     return json.load(open(os.path.join(R, 'txt', n + '.json'), encoding='utf8'))
@@ -438,53 +436,56 @@ for c, d in CLASSI.items():
                 if atteso is not None and atteso != x.strip():
                     segnala(f'Vol. 2, {c}, {nome} {L}° liv. {liv[k]}: «{x}» (Vol. 4: «{atteso}»)')
 
-# ---------------------------------------------------------------- Vol. 3: metamagia
-P3 = carica(VOL3)
-# incrementi scritti nel testo e non nella riga «Incremento di livello»
-META_INC = {}
+# ---------------------------------------------------------------- Vol. 5: metamagia (fonte unica dal Vol. 5 3.0)
+# Tutti i talenti «(metamagia)» del Vol. 5: la sezione Talenti di Metamagia (57) più quelli di altre sezioni
+# (Incantesimi consacrati negli Aasimar, Incantesimo ingannatore nelle Divinità, tanatopici e trenodici nel Necrarca).
+# Esclusi i rimandi delle tabelle (celle) e le Alterazioni magiche (modificano un solo incantesimo: bonus del §5).
+P5 = carica(VOL5)
+ETICHETTE = r'(Requisiti|Incremento di livello|Normale|Speciale|Beneficio)\b'
 meta = []
-def leggi_meta(i):
-    nome = re.sub(r'\s*\(metamagia\)$', '', P3[i]['t'].strip())
-    inc, req, testo = None, '', []
+def leggi_meta(i, sez):
+    nome = re.sub(r'\s*\(metamagia\)$', '', P5[i]['t'].strip())
+    inc, inc_txt, req, intro, testo, altro = None, '', '', '', [], []
     j = i + 1
-    # si ferma al talento successivo: titolo senza «:» (Incremento, Requisiti, Speciale hanno i due punti)
-    while j < len(P3) and not (P3[j]['h'] and P3[j]['t'].strip() and ':' not in P3[j]['t']) and not P3[j]['o']:
-        t = P3[j]['t'].strip()
-        m = re.match(r'Incremento di livello: ?\+?(\d+)', t, re.I)
-        if m: inc = int(m.group(1))
+    # si ferma al titolo successivo (le etichette «Requisiti:», «Speciale:»… possono avere il flag h) o a un titolo arancione
+    while j < len(P5) and not P5[j]['o'] and not (P5[j]['h'] and P5[j]['t'].strip() and not re.match(ETICHETTE, P5[j]['t'].strip())):
+        t = P5[j]['t'].strip()
+        m = re.match(r'Incremento di livello: ?([^.]*)\.\s*(.*)', t)
+        if m:
+            inc_txt = m.group(1).strip()
+            mm = re.fullmatch(r'\+?(\d+)', inc_txt)
+            inc = int(mm.group(1)) if mm else None
+            if m.group(2): testo.append(m.group(2))
         elif t.startswith('Requisiti:'): req = t[10:].strip().rstrip('.')
+        elif re.match(r'(Normale|Speciale):', t): altro.append(t)
+        elif t and not intro and not testo: intro = t
         elif t: testo.append(t)
         j += 1
-    if inc is None:
-        inc = META_INC.get(nome)
-        segnala(f'Vol. 3, {nome}: incremento non trovato' + (f' (uso +{inc}, scritto nel testo)' if inc is not None else ''))
-    return {'n': nome, 'inc': inc, 'req': req, 'nota': ' '.join(testo[1:])[:600] if len(testo) > 1 else '',
-            'intro': testo[0] if testo else '', 'fonte': 'Vol. 3'}
-# tutti i talenti «(metamagia)» del Vol. 3, tranne le Alterazioni magiche (modificano un solo incantesimo: bonus del §5)
-visti = set()
-for i, p in enumerate(P3):
+    if not inc_txt: segnala(f'Vol. 5, {nome}: incremento non trovato')
+    return {'n': nome, 'inc': inc, 'nota_inc': '' if inc is not None else inc_txt, 'req': req, 'intro': intro,
+            'nota': ' '.join(testo + altro), 'fonte': 'Vol. 5', 'sez': sez}
+sez = ''
+for i, p in enumerate(P5):
     t = p['t'].strip()
-    if p['h'] and not p['c'] and t.endswith('(metamagia)') and not t.startswith('Alterazione magica') and t not in visti:
-        visti.add(t); meta.append(leggi_meta(i))
-print('metamagia del Vol. 3', len(meta))
-
-if os.path.exists(GOLARION):
-    del_vol3 = {m['n'].lower() for m in meta}
-    for g in json.load(open(GOLARION, encoding='utf8')):
-        if g['nome'].lower() in del_vol3:      # il Vol. 3 fa fede (Incantesimi tenaci)
-            continue
-        meta.append({'n': g['nome'], 'inc': g.get('inc'), 'req': g.get('requisiti', ''), 'nota': g.get('effetto', ''),
-                     'limiti': g.get('limiti', ''), 'nota_inc': g.get('nota_inc', ''), 'fonte': 'golarion', 'url': g.get('url', '')})
-else:
-    segnala('manca metamagia_golarion.json')
+    if p['o'] and t: sez = t
+    if p['h'] and not p['c'] and t.endswith('(metamagia)') and not t.startswith('Alterazione magica'):
+        if any(m['n'] == re.sub(r'\s*\(metamagia\)$', '', t) for m in meta): segnala('Vol. 5, metamagia doppia:', t); continue
+        meta.append(leggi_meta(i, sez))
+meta.sort(key=lambda m: chiave(m['n']))
+print('metamagia del Vol. 5', len(meta), '· nella sezione Metamagia', sum(1 for m in meta if m['sez'] == 'Talenti di Metamagia'))
+# incrementi non numerici: Incantesimi con portata (+1 per categoria di raggio, gradini nell'app), Incantesimi tenebrosi (+1, +0 con oscurità/ombra)
+for m in meta:
+    if m['n'] == 'Incantesimi con portata' and m['inc'] is None: m['inc'], m['nota_inc'] = 1, '+1 per ogni categoria di raggio salita (contatto, vicino, medio, lungo)'
+    if m['n'] == 'Incantesimi intensificati' and m['inc'] is None: m['nota_inc'] = 'Speciale: livello dell’incantesimo a scelta, fino al 9°'
+    if m['n'] == 'Incantesimi tenebrosi' and m['inc'] is None and m['nota_inc'].startswith('+1'): m['inc'] = 1
 
 # effetti calcolati dal motore (design §7, E6)
-EFFETTI = {'Incantesimi Estesi': 'estesi', 'Incantesimi Ingranditi': 'ingranditi', 'Incantesimi Ampliati': 'ampliati',
-           'Incantesimi Potenziati': 'potenziati', 'Incantesimi Massimizzati': 'massimizzati',
-           'Incantesimi Intensificati': 'intensificati', 'Incantesimi Intensi': 'intensi',
-           'Incantesimi con Portata': 'portata', 'Incantesimi Penetranti': 'penetranti',
-           'Incantesimi Rapidi': 'rapidi', 'Incantesimi Silenziosi': 'silenziosi', 'Incantesimi Immobili': 'immobili',
-           'Incantesimi Elementali': 'elementali'}
+EFFETTI = {'Incantesimi estesi': 'estesi', 'Incantesimi ingranditi': 'ingranditi', 'Incantesimi ampliati': 'ampliati',
+           'Incantesimi potenziati': 'potenziati', 'Incantesimi massimizzati': 'massimizzati',
+           'Incantesimi intensificati': 'intensificati', 'Incantesimi intensi': 'intensi',
+           'Incantesimi con portata': 'portata', 'Incantesimi penetranti': 'penetranti',
+           'Incantesimi rapidi': 'rapidi', 'Incantesimi silenziosi': 'silenziosi', 'Incantesimi immobili': 'immobili',
+           'Incantesimi elementali': 'elementali', 'Incantesimi tenebrosi': 'tenebrosi'}
 for m in meta:
     if m['n'] in EFFETTI: m['eff'] = EFFETTI[m['n']]
 for nome in EFFETTI:
@@ -607,7 +608,7 @@ def voce_venti(L, n, t):
 venti = leggi_venti()
 
 # ---------------------------------------------------------------- uscita
-dati = {'fonti': {'vol4': VOL4, 'vol2': VOL2, 'vol3': VOL3},
+dati = {'fonti': {'vol4': VOL4, 'vol2': VOL2, 'vol5': VOL5},
         'classi': CLASSI, 'gruppi': gruppi, 'bonus': bon, 'concentrazione': conc,
         'liste': liste_idx, 'schede': schede, 'metamagia': meta, 'venti': venti}
 json.dump(dati, open(os.path.join(R, 'incantesimi.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))

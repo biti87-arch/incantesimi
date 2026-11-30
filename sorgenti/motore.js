@@ -241,12 +241,17 @@ const Motore = (function () {
     for (const t of talenti) {
       if (t.eff === 'intensificati') continue;
       let inc = t.inc || 0;
+      if (t.eff === 'tenebrosi' && ombra(scheda)) inc = 0;   // Vol. 5: +0 con [oscurità], [ombra] o sottoscuola Ombra
       const rid = (ctx.bonus || []).filter(b => b.ambito === 'meta' && siApplica(b, scheda, ctx.classe) &&
         (!b.talento || b.talento === t.n)).reduce((a, b) => a + (Number(b.valore) || 0), 0);
       tot += Math.max(0, inc - rid);
     }
     const base = intensificatoA != null ? Math.max(intensificatoA, L) : L;
     return base + tot;
+  }
+  // Incantesimi tenebrosi: descrittore [oscurità] o [ombra], oppure sottoscuola Ombra («Illusione (ombra)»)
+  function ombra(s) {
+    return (s.descr || []).some(x => /^(oscurità|ombra)$/i.test(x)) || /\(ombra\)/i.test(s.s || '');
   }
   // compatibilità di un talento con una scheda (design E6)
   function compatibile(t, s) {
@@ -397,7 +402,7 @@ const Motore = (function () {
   return { imposta, modCar, bonusCar, slot, conosciuti, preparabili, usiSlotSuperiore, livelloSostituzione,
     livelliMagia, maxLivello, requisito, siApplica, somma, LI, CD, RI, concentrazione, cdConcentrazione, servePerCD,
     raggio, gradino, GRADINI, RAGGI_STD, durata, durataRound: duratamRound, concentrazioneDurata, interrompibile, tempoTesto,
-    formula, incrementi, compatibile, slotDaSpendere, reagente, tiroRicerca, liMinimo, cdOggetto, cdUcmPergamena,
+    formula, incrementi, compatibile, ombra, slotDaSpendere, reagente, tiroRicerca, liMinimo, cdOggetto, cdUcmPergamena,
     CD_UCM_BACCHETTA, curaConCariche, caricheMax, cdSovraccarico, tira, tiraValore, tirabile, colpi, conteggio,
     maxForzare, potenziamento, sogliaVenti, malusVenti, esitoVenti, cdProvaVenti, manifestazione, danniVenti, slotLancio,
     durataEffetto, roundRitardo, quantita, livelloPiuAlto };
