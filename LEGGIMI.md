@@ -19,7 +19,7 @@ Le app si ricompilano da sole a ogni aggiornamento del ramo `main`.
 Le icone si rigenerano con `python3 sorgenti/icone.py`.
 
 ## Decisioni di design
-Vedi `Incantesimi_app_design_v7.md` (Venti della magia: §15; metamagia dal Vol. 5: §7.1).
+Vedi `Incantesimi_app_design_v8.md` (Venti della magia: §15; metamagia dal Vol. 5: §7.1).
 
 ## Struttura
 - `sorgenti/parse_incantesimi.py`: schede, liste numerate, tabelle del Cap. 1, sezione «Venti della magia (regola opzionale)» del Cap. 1 (testo, Forzare i Venti, 9 tabelle d12, tipo di ogni voce ricavato dal testo), controllo delle tabelle del Vol. 2, metamagia; in fondo `CORREZIONI` per le formule di danno che i modelli non riconoscono.

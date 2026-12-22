@@ -310,6 +310,7 @@ def formule(t):
 # Tipi: 'd' dadi per livello (base = dadi fissi in più), 'p' dadi + bonus piatto,
 #   'c' conteggio o bonus: a + p·⌊(LI − da)/k⌋ (massimo max), u = unità, pre = '+' per i bonus, colpi = numero di colpi,
 #   'k' danni di un colpo (dadi fissi), moltiplicati per il numero di colpi; pc = 1 su 'd' e 'p' fa lo stesso,
+#   'piu' su un 'p' con 1d20 = bonus fisso in più (attacco del Kraken d'ombra),
 #   'm' misura in metri (stessa formula di 'c'), con cad = danni da caduta {n, f, ogni (m), max} e fmt 'altezza' o 'danni'.
 CADUTA = {'n': 1, 'f': 6, 'ogni': 3}                       # 1d6 ogni 3 m (Vol. 4, modifica di sistema di Geyser d'aria)
 RAGGI_4 = {'t': 'c', 'a': 1, 'k': 4, 'da': 3, 'max': 3, 'u': 'raggi', 'colpi': 1}
@@ -379,7 +380,22 @@ CORREZIONI = {
     'fossa affamata': [('con una profondità fissa di 9 metri', {'t': 'm', 'a': 9, 'p': 0, 'k': 1, 'da': 0, 'cad': CADUTA})],
     'cometa': [('2d6 danni contundenti ogni 3 m percorsi (massimo 20d6)',
                 {'t': 'm', 'a': 0, 'p': 1.5, 'k': 1, 'da': 0, 'cad': {'n': 2, 'f': 6, 'ogni': 3, 'max': 20}, 'fmt': 'danni'})],
+    # schede con i dadi che i modelli non riconoscono (22/12)
+    'colpo doloroso': [('per 1 round/livello (massimo 10 round)', {'t': 'c', 'a': 0, 'k': 1, 'da': 0, 'max': 10, 'u': 'round'})],
+    'colpo doloroso di massa': [('per 1 round/livello (massimo 10 round)', {'t': 'c', 'a': 0, 'k': 1, 'da': 0, 'max': 10, 'u': 'round'})],
+    'infusione elementale': [('1d6 danni aggiuntivi di quel tipo (2d6 dal 12° livello dell’incantatore)',
+                              {'t': 'd', 'n': 1, 'f': 6, 'k': 12, 'max': 1, 'base': 1})],
+    'lance di ghiaccio': [('una o più stalagmiti di ghiaccio',            # Effetto: 1 lancia di ghiaccio/4 livelli
+                           {'t': 'c', 'a': 1, 'k': 4, 'da': 4, 'u': 'lance', 'colpi': 1}),
+                          ('2d6 danni perforanti', {'t': 'k', 'dadi': '2d6'}),
+                          ('2d6 danni da freddo', {'t': 'k', 'dadi': '2d6'})],
+    'richiesta planare': [('1d20 + il tuo livello di incantatore', {'t': 'p', 'dadi': '1d20', 'p': 1, 'k': 1, 'max': None})],
+    'kraken d\'ombra': [('usa il livello di incantatore al posto del bonus di attacco base, con un bonus di +19 di Forza (ha 49 di Forza) e una penalità di taglia -4',
+                         {'t': 'p', 'dadi': '1d20', 'p': 1, 'k': 1, 'max': None, 'piu': 15})],   # +19 Forza, −4 taglia
 }
+# Controllate (22/12): i dadi non dipendono dal livello di incantatore, il testo resta com'è.
+DADI_FISSI = {'ora della dipartita', 'ostacolare evocazione', 'cerchi di debilitazione', 'teschio esplosivo necrotico',
+              'eruzione ectoplasmatica'}
 
 n_form = n_dadi_liv = 0
 for s in schede:
@@ -399,7 +415,7 @@ for s in schede:
         d['f'] = [f for f in d.get('f', []) if f['j'] <= i or f['i'] >= j] + [dict(form, i=i, j=j)]
         d['f'].sort(key=lambda o: o['i'])
     tutto = ' '.join(d['t'] for d in s['desc'])
-    if re.search(r'\d+d\d+[^.;]{0,80}livell', tutto) and not any('f' in d for d in s['desc']):
+    if re.search(r'\d+d\d+[^.;]{0,80}livell', tutto) and s['k'] not in DADI_FISSI and not any('f' in d for d in s['desc']):
         n_dadi_liv += 1
         segnala(f'danni non riconosciuti: {s["n"]}')
 print('paragrafi con formule', n_form, '· schede con dadi e «livello» non riconosciute', n_dadi_liv)

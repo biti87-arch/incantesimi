@@ -92,6 +92,13 @@ eq('Geyser d\'aria LI 7', formule('Geyser d’aria', 7), ['10,5 m · caduta 3d6'
 eq('Geyser LI 10', formule('Geyser', 10), ['15 m · caduta 5d6']);
 eq('Corrente ascensionale LI 12', formule('Corrente ascensionale', 12), ['15 m · caduta 5d6']);
 eq('Cometa LI 9', formule('Cometa', 9), ['8d6 (13,5 m)']);
+// dadi delle schede che i modelli non riconoscevano (22/12)
+eq('Lance di ghiaccio LI 5/8/12', [5, 8, 12].map(li => conColpi('Lance di ghiaccio', li)), [['1 lancia', '2d6', '2d6'], ['2 lance', '2 × 2d6', '2 × 2d6'], ['3 lance', '3 × 2d6', '3 × 2d6']]);
+eq('Infusione elementale LI 7/11/12/20', [7, 11, 12, 20].map(li => formule('Infusione elementale', li)[0]), ['1d6', '1d6', '2d6', '2d6']);
+eq('Colpo doloroso LI 6/14', [6, 14].map(li => formule('Colpo doloroso', li)[0]), ['6 round', '10 round']);
+eq('Colpo doloroso di massa LI 9/14', [9, 14].map(li => formule('Colpo doloroso di massa', li)[0]), ['9 round', '10 round']);
+eq('Richiesta planare LI 8', formule('Richiesta planare', 8), ['1d20+8']);
+eq('Kraken d’ombra LI 17', formule('Kraken d’ombra', 17), ['1d20+32']);
 eq('Fossa con spuntoni', formule('Fossa con spuntoni', 5), ['9 m · caduta 3d6']);
 // tiri
 const sempre = (v => () => v);

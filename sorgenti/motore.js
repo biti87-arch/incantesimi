@@ -202,7 +202,7 @@ const Motore = (function () {
       if (max != null && meta.intensi) max += Math.floor(5 * f.p / f.k);
       let p = f.p * passi(li, f.k);
       if (max != null) p = Math.min(p, max);
-      if (fa === 20) return '1d20+' + p;
+      if (fa === 20) return '1d20+' + (p + (f.piu || 0));
       return perColpo(f, meta, dadi(n, fa, p + bonusDanni(meta, n), meta));
     }
     if (f.t === 'c') {
@@ -211,7 +211,7 @@ const Motore = (function () {
     }
     return '';
   }
-  const SINGOLARE = { dardi: 'dardo', raggi: 'raggio', globi: 'globo', catene: 'catena', rimbalzi: 'rimbalzo' };
+  const SINGOLARE = { dardi: 'dardo', raggi: 'raggio', globi: 'globo', catene: 'catena', rimbalzi: 'rimbalzo', lance: 'lancia' };
   // a + p·⌊(LI − da)/k⌋, al massimo max (colpi, bonus e misure che crescono col livello)
   function conteggio(f, li) {
     let n = f.a + (f.p == null ? 1 : f.p) * Math.floor(Math.max(li - (f.da || 0), 0) / f.k);
