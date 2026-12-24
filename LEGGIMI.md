@@ -25,3 +25,6 @@ Vedi `Incantesimi_app_design_v8.md` (Venti della magia: §15; metamagia dal Vol.
 - `sorgenti/parse_incantesimi.py`: schede, liste numerate, tabelle del Cap. 1, sezione «Venti della magia (regola opzionale)» del Cap. 1 (testo, Forzare i Venti, 9 tabelle d12, tipo di ogni voce ricavato dal testo), controllo delle tabelle del Vol. 2, metamagia; in fondo `CORREZIONI` per le formule di danno che i modelli non riconoscono.
 - `sorgenti/motore.js`: calcoli (slot, conosciuti, preparati, CD, livello di incantatore, raggi, durate, formule, metamagia, Concentrazione, oggetti), testati da `test_motore.js`.
 - `sorgenti/template.html`: interfaccia (Personaggio · Oggi · Libro · Oggetti); i personaggi stanno nel `localStorage` con la chiave `libro-incantesimi-v1`.
+
+## Licenza
+Si può scaricare, usare e modificare gratuitamente; il programma e i testi originali non si possono vendere. Le regole di gioco sono distribuite con la Open Game License 1.0a. Dettagli in [LICENZE.md](LICENZE.md), testo completo in [OGL.md](OGL.md).
